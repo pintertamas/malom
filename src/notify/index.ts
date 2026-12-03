@@ -1,11 +1,10 @@
-import { identityLabel, parseDevice } from './device';
+import { parseDevice } from './device';
 import { PairThrottle, SendQueue, formatDuration } from './util';
 
-export { identityLabel, parseDevice } from './device';
+export { parseDevice } from './device';
 
 export const NTFY_TOPIC = 'malom-515a8047400b3701d64b';
 const NTFY_URL = `https://ntfy.sh/${NTFY_TOPIC}`;
-const PENDING_KEY = 'malom.pendingHandle';
 const VISITS_KEY = 'malom.visits';
 const MAX_PER_LOAD = 30; // low-priority cap; important events are exempt, leaving headroom within ~40
 const VISIBILITY_GAP_MS = 2 * 60 * 1000;
@@ -21,18 +20,13 @@ interface Item {
 
 export const session = {
   preview: false,
-  dodgeCount: 0,
-  resultText: 'nincs meg vege',
-  label: 'NEM Eniko linkje (te teszteled?)',
-  handleSent: false,
   /** Current game progress, for the "left during game" event. */
   inGame: false,
   gameNo: 0,
   moves: 0,
 };
 
-export function initNotify(search: string, preview: boolean): void {
-  session.label = identityLabel(search);
+export function initNotify(preview: boolean): void {
   session.preview = preview;
 }
 
@@ -54,10 +48,10 @@ function budapestTime(): string {
 
 function footer(compact: boolean): string {
   const time = budapestTime();
-  if (compact) return `${session.label}, ${time}`;
+  if (compact) return time;
   const ua = typeof navigator === 'undefined' ? '' : navigator.userAgent;
   const width = typeof window === 'undefined' ? '?' : String(window.screen.width || window.innerWidth);
-  return `${session.label}\nIdo: ${time} (Budapest)\nEszkoz: ${parseDevice(ua)}\nKepernyo: ${width}px`;
+  return `Ido: ${time} (Budapest)\nEszkoz: ${parseDevice(ua)}\nKepernyo: ${width}px`;
 }
 
 async function sendItem(item: Item): Promise<boolean> {
@@ -96,20 +90,19 @@ export function recordVisit(): number {
 
 export function notifyOpened(visit: number): void {
   if (visit > 1) {
-    enqueue('Malom: visszatero', `Visszatert, ez a ${visit}. latogatas.`, 3, 'repeat', true);
+    enqueue('Malom: visszatero', `Visszatero latogato, ez a ${visit}. latogatas.`, 3, 'repeat', true);
   } else {
-    enqueue('Malom: megnyitva', 'Megnyitotta az oldalt (1. latogatas).', 3, 'eyes', true);
+    enqueue('Malom: megnyitva', 'Valaki megnyitotta az oldalt (1. latogatas).', 3, 'eyes', true);
   }
 }
 export function notifyIntroPressed(): void {
-  enqueue('Malom: Kezdjuk', 'Megnyomta a Kezdjuk gombot.', 2, 'point_right');
+  enqueue('Malom: Kezdjuk', 'Megnyomtak a Kezdjuk gombot.', 2, 'point_right');
 }
-export function notifyGameStarted(n: number, level: string, afterHandle: boolean): void {
+export function notifyGameStarted(n: number, level: string): void {
   session.inGame = true;
   session.gameNo = n;
   session.moves = 0;
-  const extra = afterHandle ? ' (az Instagram nev utan)' : '';
-  enqueue('Malom: jatek indult', `${n}. jatek indult, nehezseg: ${level}${extra}.`, 3, 'video_game', true);
+  enqueue('Malom: jatek indult', `${n}. jatek indult, nehezseg: ${level}.`, 3, 'video_game', true);
 }
 export function notifyMilestone(text: string, n: number): void {
   enqueue('Malom: allas', `${n}. jatek: ${text}`, 2, 'hourglass_flowing_sand');
@@ -122,8 +115,7 @@ export function notifyGameEnded(
   level: string,
 ): void {
   session.inGame = false;
-  const who = winner === 'draw' ? 'Dontetlen' : winner === 0 ? 'Eniko nyert' : 'Az AI nyert';
-  session.resultText = who;
+  const who = winner === 'draw' ? 'Dontetlen' : winner === 0 ? 'A jatekos nyert' : 'Az AI nyert';
   enqueue(
     'Malom: vege',
     `${n}. jatek vege: ${who}. Lepesek: ${moves}, ido: ${formatDuration(durationMs)}, nehezseg: ${level}.`,
@@ -133,22 +125,10 @@ export function notifyGameEnded(
   );
 }
 export function notifyEndCard(n: number): void {
-  enqueue('Malom: zaro kartya', `${n}. jatek: megjelent a Mit szolsz kerdes.`, 2, 'rose');
+  enqueue('Malom: eredmeny', `${n}. jatek: megjelent az eredmeny kartya.`, 2, 'clipboard');
 }
 export function notifyLevel(level: string): void {
   enqueue('Malom: nehezseg', `Nehezseg valtas: ${level}.`, 2, 'gear');
-}
-export function notifyPractice(): void {
-  enqueue('Malom: gyakorlas', 'Megjelent a gyakorlas kepernyo.', 2, 'books');
-}
-export function notifyIgen(): void {
-  enqueue(
-    'Malom: IGEN!',
-    `Az Igen gombra nyomott! Nem-gomb probalkozasok: ${session.dodgeCount}.`,
-    4,
-    'tada',
-    true,
-  );
 }
 
 /** Tab hidden/returned and leaving mid-game. */
@@ -157,9 +137,9 @@ export function initLifecycleNotifications(): void {
   const throttle = new PairThrottle(VISIBILITY_GAP_MS);
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState === 'hidden') {
-      if (throttle.onHidden(Date.now())) enqueue('Malom: lap elrejtve', 'Elhagyta a lapot.', 2, 'zzz');
+      if (throttle.onHidden(Date.now())) enqueue('Malom: lap elrejtve', 'Elhagytak a lapot.', 2, 'zzz');
     } else if (throttle.onVisible()) {
-      enqueue('Malom: visszajott', 'Visszajott a lapra.', 2, 'wave');
+      enqueue('Malom: visszajott', 'Visszajottek a lapra.', 2, 'wave');
     }
   });
   window.addEventListener('pagehide', () => {
@@ -167,73 +147,9 @@ export function initLifecycleNotifications(): void {
     session.inGame = false;
     void sendItem({
       title: 'Malom: kilepett',
-      text: `Kilepett a ${session.gameNo}. jatek kozben, ${session.moves} lepes utan.`,
+      text: `Kilepett valaki a ${session.gameNo}. jatek kozben, ${session.moves} lepes utan.`,
       priority: 3,
       tags: 'door',
     });
   });
-}
-
-interface PendingHandle {
-  handle: string;
-  dodges: number;
-  result: string;
-}
-
-function readPending(): PendingHandle | null {
-  try {
-    const raw = localStorage.getItem(PENDING_KEY);
-    return raw ? (JSON.parse(raw) as PendingHandle) : null;
-  } catch {
-    return null;
-  }
-}
-
-let retryTimer: number | undefined;
-
-async function flushPending(): Promise<void> {
-  const p = readPending();
-  if (!p) return;
-  const ok = await sendItem({
-    title: 'Malom: INSTAGRAM',
-    text: `Instagram: @${p.handle}\nNem-gomb probalkozasok: ${p.dodges}\nJatek eredmenye: ${p.result}`,
-    priority: 5,
-    tags: 'rose,sparkles',
-  });
-  if (ok) {
-    try {
-      localStorage.removeItem(PENDING_KEY);
-    } catch {
-      /* ignore */
-    }
-    if (retryTimer !== undefined) window.clearInterval(retryTimer);
-    retryTimer = undefined;
-  } else {
-    startRetry();
-  }
-}
-
-function startRetry(): void {
-  if (retryTimer !== undefined || session.preview) return;
-  retryTimer = window.setInterval(() => void flushPending(), 20000);
-}
-
-/** Stores the handle (so it survives failures) and tries to send it. */
-export function submitHandle(handle: string): void {
-  session.handleSent = true;
-  if (!session.preview) {
-    try {
-      const p: PendingHandle = { handle, dodges: session.dodgeCount, result: session.resultText };
-      localStorage.setItem(PENDING_KEY, JSON.stringify(p));
-    } catch {
-      /* ignore */
-    }
-  }
-  void flushPending();
-}
-
-/** Call on page load: retries a handle that could not be sent earlier. */
-export function retryPending(): void {
-  if (session.preview) return;
-  if (readPending()) void flushPending();
 }

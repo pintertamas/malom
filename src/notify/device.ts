@@ -16,10 +16,3 @@ export function parseDevice(ua: string): string {
   else if (/Safari/.test(ua)) browser = 'Safari';
   return `${os} / ${browser}`;
 }
-
-export const ENIKO_TOKEN = '50b337824ed8';
-
-export function identityLabel(search: string): string {
-  const e = new URLSearchParams(search).get('e');
-  return e === ENIKO_TOKEN ? 'ENIKO linkje' : 'NEM Eniko linkje (te teszteled?)';
-}

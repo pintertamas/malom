@@ -4,7 +4,7 @@ import type { GameState, Move, Player } from '../rules';
 export type MilestoneKey =
   | 'first-piece'
   | 'placing-done'
-  | 'her-first-mill'
+  | 'player-first-mill'
   | 'ai-first-mill'
   | 'flying'
   | 'moves-10'
@@ -28,7 +28,7 @@ export class MilestoneTracker {
       }
     };
     if (move.type === 'remove') {
-      hit(player === 0 ? 'her-first-mill' : 'ai-first-mill');
+      hit(player === 0 ? 'player-first-mill' : 'ai-first-mill');
     } else {
       this.moves++;
       const mark = MOVE_MARKS[this.moves];
@@ -49,8 +49,8 @@ export function milestoneText(key: MilestoneKey): string {
       return 'lerakta az elso babujat';
     case 'placing-done':
       return 'vege a lerakosdinak, johet a mozgatas';
-    case 'her-first-mill':
-      return 'ELSO MALOM nala';
+    case 'player-first-mill':
+      return 'az elso malom a jatekosnal';
     case 'ai-first-mill':
       return 'az AI csinalt elso malmot';
     case 'flying':
