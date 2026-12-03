@@ -33,7 +33,7 @@ describe('MilestoneTracker', () => {
   it('flags mills by player and flying', () => {
     const t = new MilestoneTracker();
     const s = newGame();
-    expect(t.onMove(0, { type: 'remove', at: 1 }, s)).toEqual(['her-first-mill']);
+    expect(t.onMove(0, { type: 'remove', at: 1 }, s)).toEqual(['player-first-mill']);
     expect(t.onMove(0, { type: 'remove', at: 1 }, s)).toEqual([]);
     expect(t.onMove(1, { type: 'remove', at: 1 }, s)).toEqual(['ai-first-mill']);
     const flying: GameState = { ...s, toPlace: [0, 0], onBoard: [3, 5] };
@@ -84,12 +84,12 @@ describe('misc', () => {
   });
   it('result card text', () => {
     expect(resultCardText({ winner: 0, reason: 'blocked' })).toBe('Nyertél! 🏆');
-    expect(resultCardText({ winner: 1, reason: 'blocked' })).toBe('Ezúttal én nyertem 😏');
+    expect(resultCardText({ winner: 1, reason: 'blocked' })).toBe('A gép nyert 😏');
     expect(resultCardText({ winner: 'draw', reason: 'repetition' })).toBe('Döntetlen!');
   });
   it('preview kinds', () => {
-    expect(previewResult('win')?.ask).toBe(true);
-    expect(previewResult('again')?.ask).toBe(false);
+    expect(previewResult('win')?.result.winner).toBe(0);
+    expect(previewResult('draw')?.result.winner).toBe('draw');
     expect(previewResult('nope')).toBeNull();
   });
 });

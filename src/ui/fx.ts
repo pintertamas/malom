@@ -5,7 +5,6 @@ import {
   clamp,
   confettiKeyframes,
   makeConfetti,
-  makeParticles,
   mulberry32,
   prefersReducedMotion,
   shakeOffsets,
@@ -92,58 +91,6 @@ export function shake(scope: Scope, el: Element): void {
     { duration: MOTION.shakeMs, easing: 'linear' },
     'skip',
   );
-}
-
-/** Bouncy pop for a speech bubble that has just (re)appeared. */
-export function popBubble(scope: Scope, el: Element): void {
-  scope.play(
-    el,
-    [
-      { transform: 'translateY(10px) scale(0.6)', opacity: 0, offset: 0 },
-      { transform: 'translateY(-2px) scale(1.08)', opacity: 1, offset: 0.55 },
-      { transform: 'none', opacity: 1, offset: 1 },
-    ],
-    { duration: MOTION.bubblePopMs, easing: EASE.out },
-  );
-}
-
-/** Quick smoke puff at a viewport position (used for the teleporting Nem button). */
-export function puff(scope: Scope, x: number, y: number): void {
-  if (prefersReducedMotion()) return;
-  const parts = makeParticles(MOTION.puffParticles, Math.random, 38);
-  const cloud = h('span', 'puff-cloud');
-  cloud.style.left = `${x}px`;
-  cloud.style.top = `${y}px`;
-  document.body.append(cloud);
-  scope.play(
-    cloud,
-    [
-      { transform: 'translate(-50%, -50%) scale(0.3)', opacity: 0.85 },
-      { transform: 'translate(-50%, -50%) scale(1.5)', opacity: 0 },
-    ],
-    { duration: MOTION.puffMs * 0.8, easing: EASE.out, fill: 'forwards' },
-    'skip',
-    true,
-  );
-  for (const p of parts) {
-    const el = h('span', 'puff-dot');
-    const size = p.size * 4;
-    el.style.left = `${x - size / 2}px`;
-    el.style.top = `${y - size / 2}px`;
-    el.style.width = `${size}px`;
-    el.style.height = `${size}px`;
-    document.body.append(el);
-    scope.play(
-      el,
-      [
-        { transform: 'translate(0, 0) scale(0.4)', opacity: 0.9 },
-        { transform: `translate(${p.dx}px, ${p.dy - 10}px) scale(1.6)`, opacity: 0 },
-      ],
-      { duration: MOTION.puffMs, delay: p.delay, easing: EASE.out, fill: 'both' },
-      'skip',
-      true,
-    );
-  }
 }
 
 /** Confetti burst from a point; ~60 plain elements, all removed afterwards. */

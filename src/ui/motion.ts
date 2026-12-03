@@ -61,19 +61,6 @@ export const MOTION = {
   confettiMaxMs: 3400,
   endFlourishDelayMs: 520,
   sparkleCount: 8,
-  bubblePopMs: 460,
-
-  /** Dodging Nem button. */
-  puffMs: 560,
-  puffParticles: 7,
-  puffMinGapMs: 140,
-  nemPopMs: 360,
-
-  /** Rose rain. */
-  roseCount: 46,
-  petalCount: 26,
-  rainCleanupMs: 16000,
-  rainMaxFallMs: 10000,
 
   /** Reduced motion: every effect degrades to a fade this long at most. */
   reducedMs: 140,
@@ -229,66 +216,6 @@ export function confettiKeyframes(p: ConfettiPiece): Keyframe[] {
     },
     { transform: `translate(${p.vx}px, ${p.fall}px) rotate(${p.rot}deg) scale(0.9)`, offset: 1 },
   ];
-}
-
-export interface RoseSpec {
-  left: number;
-  size: number;
-  /** 0 (far) .. 1 (near). */
-  depth: number;
-  blur: number;
-  opacity: number;
-  dur: number;
-  delay: number;
-  sway: number;
-  swayDur: number;
-  spin: number;
-}
-
-export function makeRoses(count: number, rng: () => number): RoseSpec[] {
-  const out: RoseSpec[] = [];
-  for (let i = 0; i < count; i++) {
-    const depth = rng();
-    out.push({
-      left: rng() * 100,
-      size: lerp(14, 50, depth),
-      depth,
-      blur: depth < 0.28 ? 1.6 : depth < 0.5 ? 0.7 : 0,
-      opacity: lerp(0.55, 1, depth),
-      dur: lerp(9.2, 5.2, depth) + rng() * 1.2,
-      delay: rng() * 4,
-      sway: lerp(8, 34, depth) * (0.6 + rng() * 0.6),
-      swayDur: lerp(2.8, 1.8, depth) + rng() * 1.2,
-      spin: 10 + rng() * 22,
-    });
-  }
-  return out;
-}
-
-export interface PetalSpec {
-  left: number;
-  size: number;
-  dur: number;
-  delay: number;
-  sway: number;
-  swayDur: number;
-  hue: number;
-}
-
-export function makePetals(count: number, rng: () => number): PetalSpec[] {
-  const out: PetalSpec[] = [];
-  for (let i = 0; i < count; i++) {
-    out.push({
-      left: rng() * 100,
-      size: 7 + rng() * 8,
-      dur: 6 + rng() * 4,
-      delay: rng() * 5,
-      sway: 14 + rng() * 40,
-      swayDur: 1.6 + rng() * 1.6,
-      hue: 340 + Math.floor(rng() * 20),
-    });
-  }
-  return out;
 }
 
 /* ---------- environment ---------- */

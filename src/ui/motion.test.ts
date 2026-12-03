@@ -1,5 +1,4 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { handleSubmitted, markHandleSubmitted, shouldAskDate } from './handleFlag';
 import {
   CONFETTI_COLORS,
   MOTION,
@@ -11,14 +10,11 @@ import {
   lerp,
   makeConfetti,
   makeParticles,
-  makePetals,
-  makeRoses,
   mulberry32,
   prefersReducedMotion,
   shakeOffsets,
   vibrate,
 } from './motion';
-import { previewResult } from './endScreen';
 
 describe('mulberry32', () => {
   it('is deterministic and within [0, 1)', () => {
@@ -119,28 +115,6 @@ describe('confetti', () => {
   });
 });
 
-describe('rose rain specs', () => {
-  it('has depth-dependent size, blur and speed', () => {
-    const roses = makeRoses(MOTION.roseCount, mulberry32(11));
-    expect(roses).toHaveLength(MOTION.roseCount);
-    const far = roses.filter((r) => r.depth < 0.28);
-    const near = roses.filter((r) => r.depth > 0.7);
-    expect(far.length).toBeGreaterThan(0);
-    expect(near.length).toBeGreaterThan(0);
-    for (const r of far) expect(r.blur).toBeGreaterThan(0);
-    for (const r of near) expect(r.blur).toBe(0);
-    expect(Math.min(...near.map((r) => r.size))).toBeGreaterThan(Math.max(...far.map((r) => r.size)));
-    // everything finishes within the cleanup window
-    for (const r of roses) expect((r.dur + r.delay) * 1000).toBeLessThan(MOTION.rainCleanupMs);
-  });
-
-  it('petals stay inside the cleanup window too', () => {
-    const petals = makePetals(MOTION.petalCount, mulberry32(2));
-    expect(petals).toHaveLength(MOTION.petalCount);
-    for (const p of petals) expect((p.dur + p.delay) * 1000).toBeLessThan(MOTION.rainCleanupMs);
-  });
-});
-
 describe('Scope', () => {
   afterEach(() => vi.useRealTimers());
 
@@ -176,48 +150,5 @@ describe('environment helpers (no DOM)', () => {
   it('never throw without window/navigator support', () => {
     expect(prefersReducedMotion()).toBe(false);
     expect(() => vibrate()).not.toThrow();
-  });
-});
-
-describe('handleSubmitted flag', () => {
-  function fakeStorage(initial: Record<string, string> = {}) {
-    const data = { ...initial };
-    return {
-      getItem: (k: string) => data[k] ?? null,
-      setItem: (k: string, v: string) => {
-        data[k] = v;
-      },
-    };
-  }
-
-  it('asks the date question until the handle was submitted', () => {
-    const st = fakeStorage();
-    expect(handleSubmitted(st)).toBe(false);
-    expect(shouldAskDate(st)).toBe(true);
-    markHandleSubmitted(st);
-    expect(handleSubmitted(st)).toBe(true);
-    expect(shouldAskDate(st)).toBe(false);
-  });
-
-  it('keeps asking when storage is unavailable or throws', () => {
-    const broken = {
-      getItem: () => {
-        throw new Error('blocked');
-      },
-      setItem: () => {
-        throw new Error('blocked');
-      },
-    };
-    expect(shouldAskDate(broken)).toBe(true);
-    expect(() => markHandleSubmitted(broken)).not.toThrow();
-    expect(shouldAskDate(null)).toBe(true);
-  });
-});
-
-describe('previewResult', () => {
-  it('date-card previews always ask; later-game result cards do not', () => {
-    for (const k of ['win', 'lose', 'draw']) expect(previewResult(k)?.ask).toBe(true);
-    for (const k of ['again', 'win2', 'lose2', 'draw2']) expect(previewResult(k)?.ask).toBe(false);
-    expect(previewResult('nope')).toBeNull();
   });
 });

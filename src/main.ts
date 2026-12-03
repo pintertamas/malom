@@ -7,8 +7,6 @@ import {
   notifyIntroPressed,
   notifyOpened,
   recordVisit,
-  retryPending,
-  session,
 } from './notify';
 import { mountBackground } from './ui/background';
 import { BoardView } from './ui/boardView';
@@ -17,7 +15,6 @@ import { h } from './ui/dom';
 import { mountEnd, previewResult } from './ui/endScreen';
 import { swapScreen } from './ui/fx';
 import { mountGame } from './ui/gameScreen';
-import { shouldAskDate } from './ui/handleFlag';
 import { getLevel, levelSelector } from './ui/level';
 import { MOTION } from './ui/motion';
 
@@ -27,7 +24,7 @@ if (app) {
   const root: HTMLElement = app;
   const params = new URLSearchParams(location.search);
   const preview = previewResult(params.get('preview') ?? '');
-  initNotify(location.search, preview !== null);
+  initNotify(preview !== null);
   mountBackground();
 
   let gameNo = 0;
@@ -43,7 +40,7 @@ if (app) {
     current?.destroy();
     gameNo++;
     const n = gameNo;
-    notifyGameStarted(n, getLevel(), session.handleSent);
+    notifyGameStarted(n, getLevel());
     current = mountGame(root, {
       gameNo: n,
       onNew: startGame,
@@ -53,8 +50,7 @@ if (app) {
         notifyGameEnded(result.winner, moves, n, durationMs, getLevel());
         setTimeout(() => {
           if (gameNo !== n) return;
-          // The date question comes after every game until she has submitted her handle.
-          cleanupEnd = mountEnd(root, result, { gameNo: n, ask: shouldAskDate(), onAgain: startGame });
+          cleanupEnd = mountEnd(root, result, { gameNo: n, onAgain: startGame });
         }, MOTION.endCardDelayMs);
       },
     });
@@ -92,11 +88,10 @@ if (app) {
   };
 
   if (preview) {
-    cleanupEnd = mountEnd(root, preview.result, { gameNo: 0, ask: preview.ask, onAgain: startGame });
+    cleanupEnd = mountEnd(root, preview.result, { gameNo: 0, onAgain: startGame });
   } else {
     notifyOpened(recordVisit());
     initLifecycleNotifications();
-    retryPending();
     showIntro();
   }
 }

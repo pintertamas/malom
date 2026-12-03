@@ -1,24 +1,14 @@
 import type { GameResult, GameState } from '../rules';
 import { phase } from '../rules';
 
-export const INTRO_TEXT =
-  'Szia Enikő! Szóval szerinted nem tudlak megverni malomban? Lássuk, tényleg így van-e! ♟️';
-export const DATE_QUESTION = 'Mit szólsz? 🌹';
+export const INTRO_TEXT = 'Játssz egy malmot a gép ellen! Válassz nehézséget, és kezdjük. ♟️';
 
-export function endingText(result: GameResult): string {
-  if (result.winner === 0) return 'Te nyertél, úgyhogy szeretnék egy visszavágót élőben. 🏆';
-  if (result.winner === 1) return 'Én nyertem, de játszhatunk egy visszavágót élőben. 😏';
-  return 'Döntetlen, szóval inkább játsszunk egy visszavágót élőben! ☕';
-}
-
-/** Short result card text for games after the date question was already asked. */
+/** Result card text. */
 export function resultCardText(result: GameResult): string {
   if (result.winner === 0) return 'Nyertél! 🏆';
-  if (result.winner === 1) return 'Ezúttal én nyertem 😏';
+  if (result.winner === 1) return 'A gép nyert 😏';
   return 'Döntetlen!';
 }
-
-export const PRACTICE_TEXT = 'Addig is itt tudsz gyakorolni.';
 
 export function statusText(state: GameState, thinking: boolean): string {
   if (state.result) return 'Vége a játéknak';
@@ -29,11 +19,3 @@ export function statusText(state: GameState, thinking: boolean): string {
   if (p === 'flying') return 'Már repülhetsz: bármelyik szabad mezőre léphetsz!';
   return 'Húzz egy bábut egy szomszédos szabad mezőre';
 }
-
-export const DODGE_MESSAGES = [
-  'Hopp, elszaladt! 😄',
-  'Majdnem megvolt, de ez a gomb gyorsabb nálad.',
-  'Technikai okokból ez a gomb jelenleg nem elérhető. 🛠️',
-  'Ez a gomb most szabadságon van. 🏖️',
-  'Inkább nyomd meg a másikat… 😉',
-] as const;
